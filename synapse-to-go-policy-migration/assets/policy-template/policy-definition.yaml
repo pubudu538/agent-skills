@@ -1,0 +1,52 @@
+# Parameter contract for the policy, as JSON Schema.
+#
+# The control plane renders the configuration UI from this and validates config
+# before your Go code runs, so constraints expressed here do not need to be
+# re-implemented in Validate(). When migrating an APIM custom policy, this file
+# is where its `policyAttributes` go: validationRegex -> pattern,
+# required -> the required list, type -> the schema type.
+
+name: my-policy
+version: v1.0.0
+description: |
+  One or two sentences on what this policy does and when to attach it.
+  This text is shown to API authors choosing between policies, so describe the
+  effect on traffic rather than the implementation.
+
+parameters:
+  type: object
+  additionalProperties: false
+  properties:
+    headerName:
+      type: string
+      # false = shown in the main config form; true = hidden under "advanced".
+      x-wso2-policy-advanced-param: false
+      description: Name of the header this policy requires on the request.
+      minLength: 1
+      maxLength: 256
+      pattern: "^[a-zA-Z0-9-_]+$"
+
+    mode:
+      type: string
+      x-wso2-policy-advanced-param: false
+      description: How strictly to treat a missing header.
+      enum:
+        - strict
+        - lenient
+      default: strict
+
+  required:
+    - headerName
+
+  # When a policy can act on either phase, nest the config under request: and
+  # response: objects and require at least one — this is the convention the
+  # built-in policies follow, so following it makes your policy read like theirs:
+  #
+  # anyOf:
+  #   - required: [request]
+  #   - required: [response]
+
+# Operator-set, deployment-wide values — not editable by API authors.
+systemParameters:
+  type: object
+  properties: {}
